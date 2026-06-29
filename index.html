@@ -189,7 +189,7 @@
       /* ── Navbar ── */
       function Navbar({ mobileMenuOpen, setMobileMenuOpen, onNavClick }) {
         const navLinks = [
-          { label: "Home", id: "home" },
+          { label: "About", id: "about" },
           { label: "Works", id: "work" },
           { label: "Capabilities", id: "capabilities" },
           { label: "Pricing", id: "pricing" },
@@ -199,8 +199,8 @@
         return (
           <nav className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-5 md:px-12 lg:px-16 bg-gradient-to-b from-black/80 to-transparent">
             <div className="flex items-center gap-8">
-              <span className="select-none text-lg font-semibold tracking-tight text-white sm:text-xl cursor-pointer" onClick={() => onNavClick("home")}>
-                Shubham
+              <span className="select-none text-xl font-bold tracking-tight text-white sm:text-2xl cursor-pointer" onClick={() => onNavClick("home")}>
+                Portfolio
               </span>
               <div className="hidden md:flex items-center gap-6">
                 {navLinks.map((link) => (
@@ -218,7 +218,7 @@
             <div className="flex items-center gap-4">
               <button 
                 onClick={() => onNavClick("contact")}
-                className="hidden md:inline-flex rounded-lg bg-white px-5 py-2 text-sm font-medium text-black hover:scale-105 transition-transform"
+                className="hidden md:inline-flex rounded-lg bg-[#1ed760] px-5 py-2 text-sm font-bold text-black hover:scale-105 transition-transform shadow-[0_0_15px_rgba(30,215,96,0.2)]"
               >
                 Let's Talk
               </button>
@@ -250,7 +250,7 @@
       /* ── Mobile Menu ── */
       function MobileMenu({ isOpen, onClose, onNavClick }) {
         const navLinks = [
-          { label: "Home", id: "home" },
+          { label: "About", id: "about" },
           { label: "Works", id: "work" },
           { label: "Capabilities", id: "capabilities" },
           { label: "Pricing", id: "pricing" },
@@ -330,22 +330,26 @@
               {/* Top Section */}
               <div className="max-w-3xl">
                 <p
-                  className="mb-4 text-xs text-white/90 sm:mb-6 sm:text-sm tracking-[0.06em] animate-[fadeSlideUp_0.8s_ease_0.2s_both]"
+                  className="mb-4 text-xs font-bold text-[#1ed760] uppercase sm:mb-6 sm:text-sm tracking-[0.15em] animate-[fadeSlideUp_0.8s_ease_0.2s_both]"
                 >
-                  Motion Graphics Designer
+                  3D Motion Graphics Designer
                 </p>
 
-                <h1
-                  className="text-4xl font-medium leading-[1.1] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl animate-[fadeSlideUp_0.8s_ease_0.4s_both]"
-                >
-                  Crafting Motion-Driven Visual Experiences.
-                </h1>
+                <div className="inline-block animate-[fadeSlideUp_0.8s_ease_0.4s_both]">
+                  <h1
+                    className="text-5xl font-bold leading-[1.1] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-[5rem] mb-2"
+                  >
+                    Crafting Motion-Driven Visual Experiences.
+                  </h1>
+                  {/* Stylized underline mimicking the About section */}
+                  <div className="h-2 w-3/4 sm:w-1/2 bg-[#1ed760] rounded-full transform -rotate-1 origin-left"></div>
+                </div>
               </div>
 
               {/* Bottom Section */}
-              <div>
+              <div className="mt-12 sm:mt-16">
                 <p
-                  className="mb-6 max-w-sm text-sm leading-relaxed text-white/60 sm:mb-8 sm:max-w-lg sm:text-base md:text-lg animate-[fadeSlideUp_0.8s_ease_0.7s_both]"
+                  className="mb-6 max-w-sm text-base leading-relaxed text-white/90 font-semibold sm:mb-8 sm:max-w-lg sm:text-lg md:text-xl animate-[fadeSlideUp_0.8s_ease_0.7s_both]"
                 >
                   Transforming ideas into engaging motion graphics and cinematic edits that capture attention and leave a lasting impression.
                 </p>
@@ -364,94 +368,108 @@
       }
 
       /* ── Project Card (Plays muted video on hover, tags below) ── */
-      function ProjectCard({ project, onPlayClick }) {
-        const videoRef = useRef(null);
+      function VideoCard({ project, onClick }) {
         const [isHovered, setIsHovered] = useState(false);
+        const videoRef = useRef(null);
+        const isVertical = project.aspect === "9:16";
 
-        const handleMouseEnter = () => {
-          setIsHovered(true);
-          if (videoRef.current) {
-            videoRef.current.play().catch(() => {});
-          }
-        };
-
-        const handleMouseLeave = () => {
-          setIsHovered(false);
-          if (videoRef.current) {
+        useEffect(() => {
+          if (!videoRef.current || project.comingSoon) return;
+          if (isHovered) videoRef.current.play().catch(() => {});
+          else {
             videoRef.current.pause();
             videoRef.current.currentTime = 0;
           }
-        };
-
-        const isVertical = project.aspect === "9:16";
+        }, [isHovered]);
 
         return (
           <div className="flex flex-col gap-4 group">
             {/* Visual Wrapper */}
             <div
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-              onClick={() => onPlayClick(project)}
-              className={`relative cursor-pointer overflow-hidden rounded-xl bg-neutral-900 border border-white/5 transition-all duration-500 hover:scale-[1.01] hover:border-white/20 flex flex-col justify-end w-full ${
+              onMouseEnter={() => !project.comingSoon && setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              onClick={() => !project.comingSoon && onClick()}
+              className={`relative overflow-hidden rounded-xl bg-neutral-900 border border-white/5 transition-all duration-500 flex flex-col justify-end w-full ${
+                project.comingSoon
+                  ? "cursor-default opacity-80"
+                  : "cursor-pointer hover:scale-[1.01] hover:border-white/20"
+              } ${
                 isVertical ? "aspect-[9/16]" : "aspect-video"
               }`}
             >
-              {/* Poster Static Image */}
-              <div className="absolute inset-0 bg-[#0d0d0d] z-0 transition-opacity duration-500 group-hover:opacity-0" />
-              
-              {/* Loop Video */}
-              <video
-                ref={videoRef}
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-105"
-                style={{ 
-                  filter: project.filter,
-                  opacity: isHovered ? 0.8 : 0.35 
-                }}
-              >
-                <source src={project.videoUrl} type="video/mp4" />
-              </video>
+              {project.comingSoon ? (
+                /* ── Coming Soon Placeholder ── */
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0d0d0d] z-10">
+                  {/* Animated grid lines */}
+                  <div className="absolute inset-0 opacity-[0.04]" style={{
+                    backgroundImage: "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
+                    backgroundSize: "40px 40px"
+                  }} />
+                  {/* Pulsing ring */}
+                  <div className="relative flex items-center justify-center">
+                    <div className="absolute h-16 w-16 rounded-full border border-white/10 animate-ping" style={{ animationDuration: "2.5s" }} />
+                    <div className="h-12 w-12 rounded-full border border-white/20 flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/40">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <p className="text-white/30 text-[11px] uppercase tracking-[0.25em] font-medium">Dropping Soon</p>
+                </div>
+              ) : (
+                <>
+                  {/* Poster Static Image */}
+                  <div className="absolute inset-0 bg-[#0d0d0d] z-0 transition-opacity duration-500 group-hover:opacity-0" />
+                  {/* Loop Video */}
+                  <video
+                    ref={videoRef}
+                    muted
+                    loop
+                    playsInline
+                    className="absolute inset-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-105"
+                    style={{ filter: project.filter, opacity: isHovered ? 0.8 : 0.35 }}
+                  >
+                    <source src={project.videoUrl} type="video/mp4" />
+                  </video>
+                  {/* Dark Card Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent z-10" />
+                  {/* Hover Play Button */}
+                  <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+                    <div className="h-12 w-12 rounded-full bg-white text-black flex items-center justify-center transform scale-75 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100 shadow-xl">
+                      <LucideIcon name="Play" size={16} className="ml-0.5" />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
-              {/* Dark Card Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent z-10" />
-
-              {/* Hover Play Button Icon */}
-              <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-                <div className="h-12 w-12 rounded-full bg-white text-black flex items-center justify-center transform scale-75 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100 shadow-xl">
-                  <LucideIcon name="Play" size={16} className="ml-0.5" />
+            {!project.comingSoon && (
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-semibold tracking-wider text-white/40 uppercase">
+                    {project.category}
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+                  <span className="text-[10px] font-semibold text-white/50 tracking-wider uppercase">
+                    {project.aspect}
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-medium text-white mt-1.5">
+                  {project.title}
+                </h3>
+                {/* Role Tags */}
+                <div className="flex flex-wrap gap-1.5 mt-2.5">
+                  {project.roles.map((r, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex rounded-full bg-white/5 border border-white/5 px-2.5 py-0.5 text-[10px] font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+                    >
+                      {r}
+                    </span>
+                  ))}
                 </div>
               </div>
-            </div>
-
-            {/* Info and Tags (Rendered directly BELOW the video card) */}
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold tracking-wider text-white/40 uppercase">
-                  {project.category}
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
-                <span className="text-[10px] font-semibold text-white/50 tracking-wider uppercase">
-                  {project.aspect}
-                </span>
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-white mt-1.5">
-                {project.title}
-              </h3>
-              
-              {/* Role Tags */}
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {project.roles.map((r, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex rounded-full bg-white/5 border border-white/5 px-2.5 py-0.5 text-[10px] font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"
-                  >
-                    {r}
-                  </span>
-                ))}
-              </div>
-            </div>
+            )}
           </div>
         );
       }
@@ -501,28 +519,26 @@
         const projects = [
           /* Widescreen 16:9 Projects */
           {
-            title: "Neon Horizons",
-            category: "Cyberpunk Cinematic",
+            title: "Bite by Night",
+            category: "FNaF Fan Film",
             aspect: "16:9",
-            roles: ["Lead Editor", "Sound Design", "VFX Editor"],
-            videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4",
-            filter: "grayscale(100%) brightness(1.2) contrast(1.1)",
+            roles: ["Motion Graphics", "Faceless Channels"],
+            videoUrl: "bite_by_night.mp4",
+            filter: "none",
           },
           {
             title: "Temporal Shift",
             category: "Fashion Campaign",
             aspect: "16:9",
             roles: ["Offline Assembly", "Colorist", "Pacing"],
-            videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4",
-            filter: "hue-rotate(240deg) brightness(0.9)",
+            comingSoon: true,
           },
           {
             title: "Silent Echoes",
             category: "Documentary Short",
             aspect: "16:9",
             roles: ["Editorial Director", "Sound Scape", "Footage Curator"],
-            videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4",
-            filter: "sepia(40%) contrast(1.05) brightness(0.95)",
+            comingSoon: true,
           },
           /* Vertical 9:16 Projects */
           {
@@ -530,24 +546,21 @@
             category: "Instagram Reel",
             aspect: "9:16",
             roles: ["Shortform Editor", "Motion Graphics", "Colorist"],
-            videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4",
-            filter: "hue-rotate(60deg) contrast(1.2)",
+            comingSoon: true,
           },
           {
             title: "Metro Echoes",
             category: "TikTok Campaign",
             aspect: "9:16",
             roles: ["Sound Design", "Fast Cuts", "VFX Grading"],
-            videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4",
-            filter: "hue-rotate(180deg) brightness(1.1)",
+            comingSoon: true,
           },
           {
             title: "Beat Sync Loop",
             category: "YouTube Short",
             aspect: "9:16",
             roles: ["Motion Graphics", "Audio Pacing", "Loop Editor"],
-            videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4",
-            filter: "hue-rotate(300deg) saturate(1.8)",
+            comingSoon: true,
           }
         ];
 
@@ -562,8 +575,9 @@
             <div className="max-w-7xl mx-auto">
               <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
                 <div>
-                  <span className="text-xs uppercase tracking-[0.2em] text-white/55">Reel &amp; Projects</span>
-                  <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white mt-2">Selected Works</h2>
+                  <span className="text-xs font-bold text-[#1ed760] uppercase tracking-[0.15em] block mb-2">Reel &amp; Projects</span>
+                  <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-2">Selected Works</h2>
+                  <div className="h-1.5 w-16 bg-[#1ed760] rounded-full transform -rotate-1"></div>
                 </div>
                 
                 {/* Filter Tabs */}
@@ -598,7 +612,7 @@
               {/* Grid Layout (Uses proper CSS columns or grids) */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredProjects.map((project, idx) => (
-                  <ProjectCard key={idx} project={project} onPlayClick={onPlayClick} />
+                  <VideoCard key={idx} project={project} onClick={() => onPlayClick(project)} />
                 ))}
               </div>
             </div>
@@ -611,8 +625,8 @@
         const list = [
           {
             icon: "Film",
-            title: "Offline & Story Assembly",
-            desc: "Pacing dialogue, discovering hidden rhythms, and layering structures that transform footage into narratives."
+            title: "Motion Graphics & Animation",
+            desc: "Setting high-quality assets in motion from scratch — crafting engaging intros, animated overlays, b-roll sequences, and text animations that build a compelling faceless brand without ever showing a face."
           },
           {
             icon: "Sliders",
@@ -626,7 +640,7 @@
           },
           {
             icon: "Compass",
-            title: "Creative Direction",
+            title: "3D Creative Direction",
             desc: "Assisting directors and studios from offline assembly to final master to build continuous brand styling."
           }
         ];
@@ -635,14 +649,15 @@
           <section id="capabilities" className="py-24 px-6 md:px-12 lg:px-16 bg-black border-t border-white/5">
             <div className="max-w-7xl mx-auto">
               <div className="mb-16">
-                <span className="text-xs uppercase tracking-[0.2em] text-white/55">Expertise</span>
-                <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white mt-2">Services &amp; Craft</h2>
+                <span className="text-xs font-bold text-[#1ed760] uppercase tracking-[0.15em] block mb-2">Expertise</span>
+                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-2">Services &amp; Craft</h2>
+                <div className="h-1.5 w-16 bg-[#1ed760] rounded-full transform -rotate-1"></div>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {list.map((srv, idx) => (
-                  <div key={idx} className="group relative rounded-xl bg-white/[0.01] border border-white/[0.05] p-8 hover:bg-white/[0.03] hover:border-white/10 transition-all duration-300">
-                    <div className="h-12 w-12 rounded-lg bg-white/5 flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform">
+                  <div key={idx} className="group relative rounded-xl bg-white/[0.01] border border-white/[0.05] p-8 hover:bg-white/[0.03] hover:border-[#1ed760]/30 transition-all duration-300">
+                    <div className="h-12 w-12 rounded-lg bg-white/5 flex items-center justify-center text-white mb-6 group-hover:bg-[#1ed760] group-hover:text-black group-hover:scale-110 transition-all duration-300">
                       <LucideIcon name={srv.icon} size={20} />
                     </div>
                     <h3 className="text-lg font-medium text-white mb-3">{srv.title}</h3>
@@ -661,39 +676,31 @@
         return (
           <section id="about" className="py-24 px-6 md:px-12 lg:px-16 bg-[#050505] border-t border-white/5">
             <div className="max-w-7xl mx-auto">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-                {/* Left Philosophy */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                {/* Left Text */}
                 <div>
-                  <span className="text-xs uppercase tracking-[0.2em] text-white/55">Who We Are</span>
-                  <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white mt-2 mb-6">Shubham Studio</h2>
-                  <p className="text-xl text-white/90 leading-relaxed font-light mb-6">
-                    "An editor is the invisible conductor of emotional pacing. We edit not just to show action, but to build tension, space, and release."
-                  </p>
-                  <p className="text-sm text-white/60 leading-relaxed mb-6">
-                    Lead by visual curators, Shubham builds premium cinematic products. We collaborate directly with agencies, directors, and artists to take flat concepts and slice them into master edits.
-                  </p>
+                  <div className="mb-10 inline-block">
+                    <h2 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-2">Hi there👋</h2>
+                    {/* Stylized underline mimicking the reference */}
+                    <div className="h-1.5 w-full bg-[#1ed760] rounded-full transform -rotate-1 origin-left"></div>
+                  </div>
+                  
+                  <div className="space-y-6 text-lg sm:text-xl text-white/90 leading-relaxed font-semibold">
+                    <p>
+                      Shubham is a 3D Motion Graphics Designer from India. He crafts high-impact, studio-level visuals that bring concepts to life from scratch.
+                    </p>
+                    <p>
+                      Shubham's creative journey began with a deep fascination for moving imagery and visual storytelling. Over time, he honed his skills in Adobe After Effects and Premiere Pro, mastering the art of seamless editing and cinematic post-production. This allowed him to fully explore his passion for 3D motion graphics and design.
+                    </p>
+                    <p>
+                      Today, Shubham specializes in dynamic motion graphics and visual effects. He delivers high-quality, cinematic visuals tailored to the specific needs of agencies, directors, and brands.
+                    </p>
+                  </div>
                 </div>
-                
-                {/* Right Profile & Brand List */}
-                <div className="rounded-xl border border-white/[0.05] bg-white/[0.01] p-8 md:p-12">
-                  <h3 className="text-lg font-medium text-white mb-6">Selected Collaborative Partners</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                    {brands.map((brand, idx) => (
-                      <div key={idx} className="flex h-16 items-center justify-center rounded-lg border border-white/5 bg-black text-sm tracking-wider font-semibold text-white/50 hover:text-white/90 hover:border-white/10 transition-colors select-none">
-                        {brand}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-8 border-t border-white/5 pt-8 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-white/40 uppercase tracking-widest">Base of Operations</p>
-                      <p className="text-sm text-white/80 font-medium mt-1">London &amp; Digital Nomad</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-white/40 uppercase tracking-widest">Global Status</p>
-                      <p className="text-sm text-white/80 font-medium mt-1">Accepting Bookings</p>
-                    </div>
-                  </div>
+
+                {/* Right Image */}
+                <div className="relative w-full max-w-md mx-auto aspect-[4/5] overflow-hidden rounded-t-[250px] border border-white/10">
+                  <img src="./assets/profile.jpg" alt="Shubham" className="w-full h-full object-cover object-center" />
                 </div>
               </div>
             </div>
@@ -701,264 +708,73 @@
         );
       }
 
-      /* ── Interactive Pricing Estimator ── */
+      /* ── Pricing Section ── */
       function PricingEngine({ onInquireClick }) {
-        const complexities = [
-          {
-            id: "simple",
-            title: "Simple Cuts & Pacing",
-            desc: "Narrative assembly, clean timing, select takes, and sync audio tracks.",
-            rate: 250,
-          },
-          {
-            id: "standard",
-            title: "Advanced Edit & Grade",
-            desc: "Pacing, audio mixing, advanced cinematic color grading, and titles.",
-            rate: 500,
-          },
-          {
-            id: "vfx",
-            title: "VFX & Motion Graphics",
-            desc: "Complex keyframing, tracking, 2D/3D graphics overlays, and custom transitions.",
-            rate: 1000,
-          }
-        ];
-
-        const [complexity, setComplexity] = useState("standard");
-        const [quantity, setQuantity] = useState(3);
-        const [addons, setAddons] = useState({
-          express: false,
-          raw: false,
-          music: false,
-        });
-
-        const selectedComplex = complexities.find((c) => c.id === complexity);
-        const baseRate = selectedComplex.rate;
-
-        // Add-on rates
-        const addonPrices = {
-          express: 150, // per video
-          raw: 100,     // per video
-          music: 150,   // flat rate
-        };
-
-        // Calculate Subtotals
-        const baseSubtotal = baseRate * quantity;
-        const expressCost = addons.express ? addonPrices.express * quantity : 0;
-        const rawCost = addons.raw ? addonPrices.raw * quantity : 0;
-        const musicCost = addons.music ? addonPrices.music : 0;
-        const totalBeforeDiscount = baseSubtotal + expressCost + rawCost + musicCost;
-
-        // Bulk discounts:
-        // 1-2 videos: 0%, 3-5 videos: 10%, 6-9 videos: 15%, 10+ videos: 25%
-        let discountPercent = 0;
-        if (quantity >= 10) discountPercent = 25;
-        else if (quantity >= 6) discountPercent = 15;
-        else if (quantity >= 3) discountPercent = 10;
-
-        const discountCost = Math.round(totalBeforeDiscount * (discountPercent / 100));
-        const finalEstimate = totalBeforeDiscount - discountCost;
-
-        const handleInquire = () => {
-          const addonText = [];
-          if (addons.express) addonText.push("Express 48h Delivery");
-          if (addons.raw) addonText.push("RAW Footage Handover");
-          if (addons.music) addonText.push("Custom Music & Sound Design");
-
-          const message = `Hi Shubham,\n\nI'd like to book a project with the following details:\n- Video Style: ${selectedComplex.title} ($${baseRate}/video)\n- Volume: ${quantity} Video${quantity > 1 ? "s" : ""}\n- Add-ons: ${addonText.length > 0 ? addonText.join(", ") : "None"}\n- Estimated Price: $${finalEstimate.toLocaleString()} (with a ${discountPercent}% bulk discount applied)\n\nLooking forward to speaking with you!`;
-
-          onInquireClick(message);
-        };
-
         return (
           <section id="pricing" className="py-24 px-6 md:px-12 lg:px-16 bg-[#050505] border-t border-white/5">
             <div className="max-w-7xl mx-auto">
               <div className="mb-16">
-                <span className="text-xs uppercase tracking-[0.2em] text-white/55">Estimator</span>
-                <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white mt-2">Transparent Pricing</h2>
-                <p className="text-sm text-white/60 mt-3 max-w-lg leading-relaxed">
-                  Select your complexity, adjust the volume, and customize add-ons. Pre-qualify your timeline budget in real-time.
+                <span className="text-xs font-bold text-[#1ed760] uppercase tracking-[0.15em] block mb-2">Pricing</span>
+                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-2">Simple & Honest</h2>
+                <div className="h-1.5 w-16 bg-[#1ed760] rounded-full transform -rotate-1 mb-6"></div>
+                <p className="text-base text-white/80 font-semibold max-w-lg leading-relaxed">
+                  No hidden fees. No bloated packages. Just clean work at a fair rate — built around what your project actually needs.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                {/* Estimator Configuration */}
-                <div className="lg:col-span-8 flex flex-col gap-10">
-                  {/* Step 1: Complexity */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl">
+                {/* Card 1 — Motion Graphics Rate */}
+                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 flex flex-col justify-between gap-8 hover:border-white/20 transition-all duration-300">
                   <div>
-                    <h3 className="text-sm font-semibold tracking-wider uppercase text-white/40 mb-5">
-                      1. Select Complexity Level
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {complexities.map((comp) => (
-                        <div
-                          key={comp.id}
-                          onClick={() => setComplexity(comp.id)}
-                          className={`relative cursor-pointer rounded-xl border p-6 flex flex-col justify-between transition-all duration-300 ${
-                            complexity === comp.id
-                              ? "bg-white/[0.04] border-white/40 shadow-[0_0_15px_rgba(255,255,255,0.05)]"
-                              : "bg-white/[0.01] border-white/5 hover:border-white/20"
-                          }`}
-                        >
-                          <div>
-                            <h4 className="text-base font-medium text-white mb-2">{comp.title}</h4>
-                            <p className="text-xs text-white/60 leading-relaxed mb-4">{comp.desc}</p>
-                          </div>
-                          <span className="text-lg font-medium text-white mt-2">
-                            ${comp.rate} <span className="text-xs text-white/40">/ video</span>
-                          </span>
-                        </div>
-                      ))}
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-white/40 font-semibold">Basic Motion Graphics</span>
+                    <div className="mt-4 flex items-end gap-2">
+                      <span className="text-5xl font-semibold text-white">$15</span>
+                      <span className="text-white/40 text-sm mb-1.5">– $20 <span className="text-white/25">/ min of output</span></span>
                     </div>
+                    <p className="text-sm text-white/50 leading-relaxed mt-4">
+                      Custom Motion &amp; Animation Studio-quality graphics to keep your audience engaged.
+                    </p>
                   </div>
-
-                  {/* Step 2: Quantity Slider */}
-                  <div>
-                    <div className="flex justify-between items-center mb-5">
-                      <h3 className="text-sm font-semibold tracking-wider uppercase text-white/40">
-                        2. Asset Volume
-                      </h3>
-                      <span className="inline-flex rounded bg-white/5 border border-white/10 px-3 py-1 text-sm font-semibold text-white">
-                        {quantity} Video{quantity > 1 ? "s" : ""}
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-6">
-                      <input
-                        type="range"
-                        min="1"
-                        max="20"
-                        value={quantity}
-                        onChange={(e) => setQuantity(parseInt(e.target.value))}
-                        className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-white"
-                      />
-                    </div>
-                    <div className="flex justify-between text-[10px] text-white/40 uppercase tracking-widest mt-3">
-                      <span>1 Video</span>
-                      <span>3+ Videos (10% Off)</span>
-                      <span>6+ Videos (15% Off)</span>
-                      <span>10+ Videos (25% Off)</span>
-                    </div>
-                  </div>
-
-                  {/* Step 3: Addons */}
-                  <div>
-                    <h3 className="text-sm font-semibold tracking-wider uppercase text-white/40 mb-5">
-                      3. Project Add-ons
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {/* Addon 1 */}
-                      <label className={`cursor-pointer rounded-xl border p-5 flex items-start gap-4 transition-all duration-300 ${
-                        addons.express ? "bg-white/[0.03] border-white/30" : "bg-white/[0.01] border-white/5 hover:border-white/10"
-                      }`}>
-                        <input
-                          type="checkbox"
-                          checked={addons.express}
-                          onChange={(e) => setAddons({ ...addons, express: e.target.checked })}
-                          className="mt-1 accent-white"
-                        />
-                        <div>
-                          <span className="block text-sm font-medium text-white">Express 48h Delivery</span>
-                          <span className="block text-xs text-white/50 mt-1">+$150 / video</span>
-                        </div>
-                      </label>
-
-                      {/* Addon 2 */}
-                      <label className={`cursor-pointer rounded-xl border p-5 flex items-start gap-4 transition-all duration-300 ${
-                        addons.raw ? "bg-white/[0.03] border-white/30" : "bg-white/[0.01] border-white/5 hover:border-white/10"
-                      }`}>
-                        <input
-                          type="checkbox"
-                          checked={addons.raw}
-                          onChange={(e) => setAddons({ ...addons, raw: e.target.checked })}
-                          className="mt-1 accent-white"
-                        />
-                        <div>
-                          <span className="block text-sm font-medium text-white">RAW Footage Handover</span>
-                          <span className="block text-xs text-white/50 mt-1">+$100 / video</span>
-                        </div>
-                      </label>
-
-                      {/* Addon 3 */}
-                      <label className={`cursor-pointer rounded-xl border p-5 flex items-start gap-4 transition-all duration-300 ${
-                        addons.music ? "bg-white/[0.03] border-white/30" : "bg-white/[0.01] border-white/5 hover:border-white/10"
-                      }`}>
-                        <input
-                          type="checkbox"
-                          checked={addons.music}
-                          onChange={(e) => setAddons({ ...addons, music: e.target.checked })}
-                          className="mt-1 accent-white"
-                        />
-                        <div>
-                          <span className="block text-sm font-medium text-white">Custom Audio Design</span>
-                          <span className="block text-xs text-white/50 mt-1">+$150 flat fee</span>
-                        </div>
-                      </label>
-                    </div>
-                  </div>
+                  <ul className="flex flex-col gap-2">
+                    {["Premium Quality Assets", "Dynamic Typography", "Advanced Transitions", "Premium MoGraph"].map((f, i) => (
+                      <li key={i} className="flex items-center gap-2.5 text-sm text-white/60">
+                        <span className="h-1 w-1 rounded-full bg-[#1ed760] shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                {/* Estimate Summary Panel */}
-                <div className="lg:col-span-4 rounded-xl border border-white/10 bg-neutral-950 p-8 shadow-xl flex flex-col justify-between self-stretch">
+                {/* Card 2 — Custom Projects */}
+                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-8 flex flex-col justify-between gap-8 hover:border-white/20 transition-all duration-300">
                   <div>
-                    <h3 className="text-xs uppercase tracking-widest text-white/40 mb-6 font-semibold">
-                      Estimate Summary
-                    </h3>
-                    
-                    <div className="flex flex-col gap-4 text-sm text-white/70 border-b border-white/5 pb-6">
-                      <div className="flex justify-between">
-                        <span>Base Rate ({quantity} × ${baseRate})</span>
-                        <span className="text-white font-medium">${baseSubtotal}</span>
-                      </div>
-                      {addons.express && (
-                        <div className="flex justify-between">
-                          <span>Express Delivery</span>
-                          <span className="text-white font-medium">+${expressCost}</span>
-                        </div>
-                      )}
-                      {addons.raw && (
-                        <div className="flex justify-between">
-                          <span>RAW Footage Handover</span>
-                          <span className="text-white font-medium">+${rawCost}</span>
-                        </div>
-                      )}
-                      {addons.music && (
-                        <div className="flex justify-between">
-                          <span>Custom Audio Design</span>
-                          <span className="text-white font-medium">+${musicCost}</span>
-                        </div>
-                      )}
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-white/40 font-semibold">Advanced & Custom Work</span>
+                    <div className="mt-4">
+                      <span className="text-4xl font-semibold text-white">Let's Talk</span>
                     </div>
-
-                    <div className="flex flex-col gap-4 text-sm text-white/70 pt-6">
-                      {discountPercent > 0 && (
-                        <div className="flex justify-between text-green-400">
-                          <span>Bulk Discount ({discountPercent}%)</span>
-                          <span>-${discountCost}</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between items-baseline pt-4">
-                        <span className="text-base text-white/90 font-medium">Estimated Total</span>
-                        <span className="text-3xl text-white font-semibold">
-                          ${finalEstimate.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
+                    <p className="text-sm text-white/50 leading-relaxed mt-4">
+                      Complex motion graphics, 3D integration, full cinematic edits, colour grading, faceless channel builds, or anything that goes beyond the standard — every project is different, so let's figure out what works for both of us.
+                    </p>
                   </div>
-
                   <button
-                    onClick={handleInquire}
-                    className="w-full mt-8 rounded-lg bg-white py-3 text-sm font-semibold text-black hover:scale-105 hover:bg-white/95 transition-all inline-flex justify-center items-center gap-2"
+                    onClick={() => onInquireClick("Hi Shubham,\n\nI'd like to discuss a custom project with you.")}
+                    className="w-full rounded-lg bg-[#1ed760] py-3 text-sm font-bold text-black hover:scale-105 hover:bg-[#1ed760]/90 transition-all inline-flex justify-center items-center gap-2 shadow-[0_0_15px_rgba(30,215,96,0.15)]"
                   >
-                    Inquire with this Estimate
+                    Start a Conversation
                     <LucideIcon name="ArrowRight" size={14} />
                   </button>
                 </div>
               </div>
+
+              {/* Footnote */}
+              <p className="mt-10 text-xs text-white/25 max-w-lg leading-relaxed">
+                * All rates are estimates. Final pricing depends on complexity, turnaround time, and scope. Reach out and we'll work something out.
+              </p>
             </div>
           </section>
         );
       }
+
 
       /* ── Interactive Contact Form Section ── */
       function Contact({ prefilledMessage }) {
@@ -1002,20 +818,21 @@
             <div className="max-w-7xl mx-auto">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
                 <div>
-                  <span className="text-xs uppercase tracking-[0.2em] text-white/55">Inquiries</span>
-                  <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-white mt-2 mb-6">Let's Edit Together</h2>
-                  <p className="text-sm text-white/60 leading-relaxed mb-8 max-w-md">
-                   We compile emotion, rhythm, and narrative structure to create striking cinematic campaigns and documentaries. Got a project in mind? Let's talk.
+                  <span className="text-xs font-bold text-[#1ed760] uppercase tracking-[0.15em] block mb-2">Inquiries</span>
+                  <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-2">Let's Edit Together</h2>
+                  <div className="h-1.5 w-16 bg-[#1ed760] rounded-full transform -rotate-1 mb-6"></div>
+                  <p className="text-base text-white/80 font-semibold leading-relaxed mb-8 max-w-md">
+                   I love taking raw ideas and turning them into cinematic stories. Got a project in mind? Let's talk.
                   </p>
                   
                   <div className="flex flex-col gap-4 text-sm text-white/70">
-                    <p className="flex items-center gap-3">
+                    <p className="flex items-center gap-3 font-semibold">
                       <span className="text-white/40 uppercase tracking-widest text-xs">Direct Email:</span>
                       mail.supernova0@gmail.com
                     </p>
-                    <p className="flex items-center gap-3">
+                    <p className="flex items-center gap-3 font-semibold">
                       <span className="text-white/40 uppercase tracking-widest text-xs">Phone:</span>
-                      +91 93416 14936
+                      (IN) +91 93416 14936
                     </p>
                   </div>
                 </div>
@@ -1028,7 +845,7 @@
                         type="text"
                         value={formState.name}
                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                        className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-white/30 focus:bg-white/10 focus:outline-none transition-colors"
+                        className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white font-medium placeholder-white/30 focus:border-[#1ed760] focus:ring-1 focus:ring-[#1ed760] focus:bg-white/10 focus:outline-none transition-all"
                         placeholder="John Doe"
                       />
                     </div>
@@ -1038,7 +855,7 @@
                         type="email"
                         value={formState.email}
                         onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                        className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-white/30 focus:bg-white/10 focus:outline-none transition-colors"
+                        className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white font-medium placeholder-white/30 focus:border-[#1ed760] focus:ring-1 focus:ring-[#1ed760] focus:bg-white/10 focus:outline-none transition-all"
                         placeholder="john@example.com"
                       />
                     </div>
@@ -1048,15 +865,15 @@
                         rows="4"
                         value={formState.msg}
                         onChange={(e) => setFormState({ ...formState, msg: e.target.value })}
-                        className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 focus:border-white/30 focus:bg-white/10 focus:outline-none transition-colors resize-none"
+                        className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-white font-medium placeholder-white/30 focus:border-[#1ed760] focus:ring-1 focus:ring-[#1ed760] focus:bg-white/10 focus:outline-none transition-all resize-none"
                         placeholder="Tell us about your project or timeline..."
                       />
                     </div>
                     <button
                       type="submit"
-                      className="w-full rounded-lg bg-white py-3 text-sm font-medium text-black hover:bg-white/90 transition-colors"
+                      className="w-full rounded-lg bg-[#1ed760] py-3 text-sm font-bold text-black hover:scale-[1.02] hover:bg-[#1ed760]/90 transition-all shadow-[0_0_15px_rgba(30,215,96,0.15)]"
                     >
-                      Send Message
+                      Send Mail
                     </button>
                     {status && (
                       <p className={`text-xs mt-2 ${status.startsWith("Success") ? "text-green-400" : "text-amber-400"}`}>
@@ -1078,10 +895,8 @@
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
               <p>&copy; {new Date().getFullYear()} Shubham Studio. All rights reserved.</p>
               <div className="flex gap-6">
-                <a href="#" className="hover:text-white transition-colors">Vimeo</a>
-                <a href="#" className="hover:text-white transition-colors">Instagram</a>
-                <a href="#" className="hover:text-white transition-colors">YouTube</a>
-                <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
+                <a href="https://www.instagram.com/__sn.ae?igsh=eGhtcnRyYmJ6cnh4" target="_blank" rel="noopener noreferrer" className="text-[#1ed760] font-bold hover:text-[#1ed760]/80 transition-colors">Instagram</a>
+                <a href="https://www.linkedin.com/in/shubham-gupta-341816338" target="_blank" rel="noopener noreferrer" className="text-[#1ed760] font-bold hover:text-[#1ed760]/80 transition-colors">LinkedIn</a>
               </div>
             </div>
           </footer>
